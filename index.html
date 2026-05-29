@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>我的SBTI人格测试</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 微软雅黑, sans-serif; }
+        body { background: #f0f4f8; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; }
+        .container { max-width: 600px; width: 100%; background: white; border-radius: 16px; padding: 30px; box-shadow: 0 4px 20px rgba(0,0,0,0.1); }
+        h1 { color: #2d3748; text-align: center; margin-bottom: 20px; }
+        .question { display: none; }
+        .question.active { display: block; }
+        .progress { height: 8px; background: #e2e8f0; border-radius: 4px; margin-bottom: 20px; overflow: hidden; }
+        .progress-bar { height: 100%; background: #4299e1; width: 0%; transition: width 0.3s; }
+        .q-title { font-size: 18px; color: #2d3748; margin-bottom: 20px; line-height: 1.6; }
+        .options { display: flex; flex-direction: column; gap: 12px; }
+        .option { padding: 14px; border: 2px solid #e2e8f0; border-radius: 8px; cursor: pointer; transition: all 0.2s; }
+        .option:hover { border-color: #4299e1; background: #ebf8ff; }
+        .result { display: none; text-align: center; }
+        .result h2 { color: #2d3748; margin-bottom: 10px; }
+        .result p { color: #4a5568; line-height: 1.8; }
+        .btn { margin-top: 20px; padding: 12px 30px; background: #4299e1; color: white; border: none; border-radius: 8px; cursor: pointer; font-size: 16px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 首页 -->
+        <div id="home" class="question active">
+            <h1>我的SBTI人格测试</h1>
+            <p style="text-align:center; color:#4a5568; margin-bottom:30px;">完成5道题，看看你是什么人格！</p >
+            <button class="btn" onclick="startTest()" style="display:block; margin:0 auto;">开始测试</button>
+        </div>
+
+        <!-- 进度条 -->
+        <div class="progress" id="progressBar" style="display:none;">
+            <div class="progress-bar" id="bar"></div>
+        </div>
+
+        <!-- 题目 -->
+        <div id="questions">
+            <div class="question" id="q1">
+                <div class="q-title">1. 周末你更倾向于？</div>
+                <div class="options">
+                    <div class="option" onclick="selectOption(0)">A. 宅家躺平，彻底放空</div>
+                    <div class="option" onclick="selectOption(1)">B. 约朋友出门玩</div>
+                    <div class="option" onclick="selectOption(2)">C. 做点有意义的事（学习/运动）</div>
+                    <div class="option" onclick="selectOption(3)">D. 看心情，怎么都行</div>
+                </div>
+            </div>
+            <div class="question" id="q2">
+                <div class="q-title">2. 遇到困难时，你会？</div>
+                <div class="options">
+                    <div class="option" onclick="selectOption(0)">A. 先摆烂，等它自己过去</div>
+                    <div class="option" onclick="selectOption(1)">B. 找朋友吐槽求安慰</div>
+                    <div class="option" onclick="selectOption(2)">C. 冷静分析，找解决办法</div>
+                    <div class="option" onclick="selectOption(3)">D. 脑补最坏结果，疯狂焦虑</div>
+                </div>
+            </div>
+            <div class="question" id="q3">
+                <div class="q-title">3. 别人夸你时，你会？</div>
+                <div class="options">
+                    <div class="option" onclick="selectOption(0)">A. 嘴上说没有，心里偷偷开心</div>
+                    <div class="option" onclick="selectOption(1)">B. 大方接受，顺便自夸两句</div>
+                    <div class="option" onclick="selectOption(2)">C. 礼貌道谢，然后转移话题</div>
+                    <div class="option" onclick="selectOption(3)">D. 怀疑对方是不是在反讽</div>
+                </div>
+            </div>
+            <div class="question" id="q4">
+                <div class="q-title">4. 做决定时，你更看重？</div>
+                <div class="options">
+                    <div class="option" onclick="selectOption(0)">A. 怎么省事怎么来</div>
+                    <div class="option" onclick="selectOption(1)">B. 大家的感受和看法</div>
+                    <div class="option" onclick="selectOption(2)">C. 逻辑和利弊分析</div>
+                    <div class="option" onclick="selectOption(3)">D. 跟着感觉走</div>
+                </div>
+            </div>
+            <div class="question" id="q5">
+                <div class="q-title">5. 你更常被别人评价为？</div>
+                <div class="options">
+                    <div class="option" onclick="selectOption(0)">A. 佛系/躺平/与世无争</div>
+                    <div class="option" onclick="selectOption(1)">B. 外向/社牛/自来熟</div>
+                    <div class="option" onclick="selectOption(2)">C. 靠谱/理性/很有想法</div>
+                    <div class="option" onclick="selectOption(3)">D. 敏感/内耗/想太多</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 结果页 -->
+        <div class="result" id="result">
+            <h2>你的人格是：<span id="resultName"></span></h2>
+            <p id="resultDesc"></p >
+            <button class="btn" onclick="restartTest()">重新测试</button>
+        </div>
+    </div>
+
+    <script>
+        // 16种人格配置
+        const personalities = [
+            { name: "吗喽（MALO）", desc: "佛系打工人，上班摸鱼下班消失，主打一个不内耗，人生宗旨是活着就行~" },
+            { name: "傻乐者（HHHH）", desc: "天塌下来先笑再说，烦恼睡一觉就忘光，是朋友里的快乐源泉！" },
+            { name: "拿捏者（CTRL）", desc: "凡事尽在掌控，情绪稳定到像没有感情的机器人，靠谱到让人安心。" },
+            { name: "焦虑人（OH-NO）", desc: "事情没发生已经脑补出100种最坏结果，总在担心还没发生的事。" },
+            { name: "无所谓人（OJBK）", desc: "都行、可以、没关系，降低期待值的摆烂大师，没什么能影响到你。" },
+            { name: "天生Leader（BOSS）", desc: "自带号召力，总能成为团队里的定海神针，大家都愿意听你的。" },
+            { name: "自我攻击者（IMSB）", desc: "小事疯狂内耗，总觉得自己哪里都不够好，习惯性否定自己。" },
+            { name: "小丑（JOKE-R）", desc: "表面嘻嘻哈哈，背地里偷偷emo的反差怪，把情绪藏在玩笑里。" },
+            { name: "僧人（MONK）", desc: "无欲无求，对世俗诱惑毫无兴趣的佛系选手，主打一个与世无争。" },
+            { name: "倒霉蛋（SHIT）", desc: "概率事件在你身上变成必然，人生是一部连续事故片，但你总能笑着面对。" },
+            { name: "送钱者（ATM-er）", desc: "朋友随叫随到，钱包永远为别人敞开的老好人，对谁都心软。" },
+            { name: "屌丝（Dior-s）", desc: "嘴上摆烂心里卷，一边自嘲一边偷偷努力，属于闷声干大事的类型。" },
+            { name: "感恩者（THAN-K）", desc: "总能发现生活里的小美好，对一切都心怀感激，自带治愈光环。" },
+            { name: "多情者（LOVE-R）", desc: "容易对世界心软，共情力强到容易被情绪裹挟，是个温柔的人。" },
+            { name: "死者（ZZZZ）", desc: "看透人生无意义，日常状态是‘精神死亡’，但依然在认真生活。" },
+            { name: "终极躺平者（DEAD）", desc: "彻底放弃挣扎，主打一个‘活着就行’，躺平届的天花板。" }
+        ];
+
+        let currentQ = 0;
+        let scores = [0,0,0,0];
+
+        function startTest() {
+            document.getElementById('home').style.display = 'none';
+            document.getElementById('progressBar').style.display = 'block';
+            document.getElementById('q1').classList.add('active');
+            updateProgress();
+        }
+
+        function updateProgress() {
+            const bar = document.getElementById('bar');
+            const percent = ((currentQ + 1) / 5) * 100;
+            bar.style.width = percent + '%';
+        }
+
+        function selectOption(optionIndex) {
+            scores[optionIndex]++;
+            document.getElementByI
